@@ -1,0 +1,20 @@
+# בדיקת החיבור לאפליקציית האפליקציות: רישום ב-aoa_apps וכפתור הלוגו A&I באתר החי.
+# רצה אחרי כל דחיפה ל-main (אחרי שהפריסה מספיקה להתעדכן), פעם בשבוע, ולפי דרישה.
+name: aoa-link
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: המתנה לפריסה
+        if: github.event_name == 'push'
+        run: sleep 150
+      - run: node scripts/check-aoa.mjs
