@@ -8,7 +8,6 @@ const KEY = "sb_publishable_IkreG7naPa1h-d4kGp1gpA_sLU4tg5q";
 const AI_MENU = "https://appofapp-gh.vercel.app/ai-menu.js";
 const APPS = [
   { id: "app-1776256582262", github: "https://github.com/Anat1969/Korelaztiot-GH" },
-  { id: "app-1776435062213", github: "https://github.com/Anat1969/Korelaztiot-GH" },
 ];
 
 let failed = 0;
