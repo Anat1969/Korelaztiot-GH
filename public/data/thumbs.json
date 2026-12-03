@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-02",
+ "updated": "2026-12-03",
  "items": [
   {
    "id": "dist_water|lst_p90",
@@ -17,7 +17,7 @@
    "reliability": 82,
    "scale": "h3-8",
    "first_seen": "2026-10-29",
-   "last_seen": "2026-11-02",
+   "last_seen": "2026-12-03",
    "status": "active",
    "history": [
     {
@@ -26,6 +26,10 @@
     },
     {
      "date": "2026-11-02",
+     "reliability": 82
+    },
+    {
+     "date": "2026-12-03",
      "reliability": 82
     }
    ]
@@ -43,7 +47,7 @@
    "reliability": 82,
    "scale": "h3-8",
    "first_seen": "2026-10-29",
-   "last_seen": "2026-11-02",
+   "last_seen": "2026-12-03",
    "status": "active",
    "history": [
     {
@@ -52,6 +56,10 @@
     },
     {
      "date": "2026-11-02",
+     "reliability": 82
+    },
+    {
+     "date": "2026-12-03",
      "reliability": 82
     }
    ]
@@ -69,7 +77,7 @@
    "reliability": 65,
    "scale": "h3-8",
    "first_seen": "2026-10-29",
-   "last_seen": "2026-11-02",
+   "last_seen": "2026-12-03",
    "status": "active",
    "history": [
     {
@@ -78,6 +86,10 @@
     },
     {
      "date": "2026-11-02",
+     "reliability": 65
+    },
+    {
+     "date": "2026-12-03",
      "reliability": 65
     }
    ]
@@ -97,7 +109,7 @@
    "reliability": 55,
    "scale": "h3-8",
    "first_seen": "2026-10-29",
-   "last_seen": "2026-11-02",
+   "last_seen": "2026-12-03",
    "status": "active",
    "history": [
     {
@@ -106,6 +118,54 @@
     },
     {
      "date": "2026-11-02",
+     "reliability": 55
+    },
+    {
+     "date": "2026-12-03",
+     "reliability": 55
+    }
+   ]
+  },
+  {
+   "id": "bus_access|park_share",
+   "x": "bus_access",
+   "y": "park_share",
+   "kind": "linear",
+   "directive": "הוסיפו תחנה קרובה במקומות עם מעט פארקים",
+   "why": "בכל **⁦10⁩ %** נוספים של **נגישות לתחבורה ציבורית**, באזורים דומים בבינוי, כבישים ועסקים, **שטח גנים ופארקים** עולה בכ-**⁦1.2⁩ %**. נמצא ב-**2** גדלים של יחידה.",
+   "where": [
+    "קריית איתנים"
+   ],
+   "reliability": 55,
+   "scale": "h3-8",
+   "first_seen": "2026-12-03",
+   "last_seen": "2026-12-03",
+   "status": "active",
+   "history": [
+    {
+     "date": "2026-12-03",
+     "reliability": 55
+    }
+   ]
+  },
+  {
+   "id": "walk_density|park_share",
+   "x": "walk_density",
+   "y": "park_share",
+   "kind": "nonlinear",
+   "directive": "הוסיפו שבילים במקומות עם מעט פארקים",
+   "why": "בכל **⁦5.0⁩ ק\"מ לקמ\"ר** נוספים של **רשת הליכה ואופניים**, באזורים דומים בבינוי, כבישים ועסקים, **שטח גנים ופארקים** עולה בכ-**⁦3.8⁩ %**. נמצא ב-**2** גדלים של יחידה.",
+   "where": [
+    "קריית איתנים"
+   ],
+   "reliability": 55,
+   "scale": "h3-8",
+   "first_seen": "2026-12-03",
+   "last_seen": "2026-12-03",
+   "status": "active",
+   "history": [
+    {
+     "date": "2026-12-03",
      "reliability": 55
     }
    ]
@@ -123,7 +183,7 @@
    "reliability": 53,
    "scale": "h3-8",
    "first_seen": "2026-10-29",
-   "last_seen": "2026-11-02",
+   "last_seen": "2026-12-03",
    "status": "active",
    "history": [
     {
@@ -132,6 +192,10 @@
     },
     {
      "date": "2026-11-02",
+     "reliability": 53
+    },
+    {
+     "date": "2026-12-03",
      "reliability": 53
     }
    ]

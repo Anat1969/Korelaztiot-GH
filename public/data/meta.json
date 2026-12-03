@@ -1,6 +1,6 @@
 {
- "generated": "2026-11-02T11:12+00:00",
- "overture": "2026-10-21.0",
+ "generated": "2026-12-03T02:23+00:00",
+ "overture": "2026-11-18.0",
  "sentinel2": {
   "id": "S2C_T36SXA_20260802T082553_L2A",
   "date": "2026-08-02",
@@ -16,15 +16,15 @@
  "counts": {
   "bus_stops": 508,
   "big_parks": 116,
-  "buildings": 26365,
-  "places": 2918,
-  "segments": 13975,
-  "landuse": 1519,
+  "buildings": 26411,
+  "places": 2932,
+  "segments": 14082,
+  "landuse": 1555,
   "kinder": 578,
   "schools": 192,
   "early": 100,
   "shimur": 34,
-  "plans": 18
+  "plans": 23
  },
  "units": {
   "quarters": 35,
