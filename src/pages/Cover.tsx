@@ -36,7 +36,7 @@ export default function Cover() {
         ? `היום על השולחן: **${found} קשרים** שעמדו בבדיקות, מתוך ${layers} שכבות של העיר. כל אחד עם ציון אמינות.`
         : 'כל קשר שהמכונה מוצאת מקבל ציון אמינות, לפני שהוא הופך לכלל.',
       open: { label: 'פתיחה', href: '/open' },
-      video: { src: asset('/demo.mp4'), poster: asset('/demo-poster.jpg'), label: 'הסרטון', caption: 'דקה על שולחן האור. מוזיקה: הולחנה לסרטון.' },
+      video: { src: asset('/demo.mp4'), poster: asset('/demo-poster.jpg'), label: 'הסרטון', caption: 'דקה על שולחן האור. קריינות: Aoede. מוזיקה: הולחנה לסרטון.' },
       share: { title: 'קורלציות: שולחן האור של אשדוד', text: 'מה הולך יחד עם מה בעיר, וכמה אפשר לסמוך על זה.' },
       credit: 'השראה: איאן מקהרג (Ian McHarg), Design with Nature, 1969.',
       palette: { ink: '#15191c', paper: '#ffffff', accent: '#2b6f9e', marker: '#ffe45c' },
