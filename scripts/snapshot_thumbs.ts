@@ -5,7 +5,7 @@ import { scan } from '../src/lib/discover';
 import { toRule } from '../src/lib/engine';
 import { toThumb, mergeHistory, dedupe, type ThumbEntry } from '../src/lib/thumbs';
 import { MATRIX_KEYS } from '../src/lib/variables';
-import { CONFOUNDERS, DRIVER_ORDER, FAMILY_OF, KNOWN, TRIVIAL, URBAN_KEYS } from '../src/lib/config';
+import { CONFOUNDERS, DRIVER_ORDER, FAMILY_OF, KNOWN, TRIVIAL, URBAN_ALIAS, URBAN_KEYS, ZONE_LEVEL } from '../src/lib/config';
 import type { Unit, UnitType } from '../src/lib/data';
 
 const load = (k: UnitType): Unit[] => JSON.parse(readFileSync(`public/data/units-${k}.json`, 'utf8'));
@@ -17,7 +17,7 @@ const order: UnitType[] = [primary, 'quarters', 'h3-9'];
 const col = (us: Unit[], k: string) => us.map(u => u.v[k] ?? null);
 
 const found = scan({
-  keys: MATRIX_KEYS, families: FAMILY_OF, known: KNOWN, trivial: TRIVIAL, confounders: CONFOUNDERS, urbanKeys: URBAN_KEYS, driverOrder: DRIVER_ORDER,
+  keys: MATRIX_KEYS, families: FAMILY_OF, known: KNOWN, trivial: TRIVIAL, confounders: CONFOUNDERS, urbanKeys: URBAN_KEYS, urbanAlias: URBAN_ALIAS, zoneLevel: ZONE_LEVEL, driverOrder: DRIVER_ORDER,
   scales: order.map(k => ({ key: k, cols: MATRIX_KEYS.map(v => col(S[k], v)), coords: S[k].map(u => u.c) })),
 }).filter(d => d.q < 0.1 && d.crossFamily);
 

@@ -4,7 +4,8 @@ import type { ElementType } from 'react';
 
 const TOKEN = /(\*\*[^*]+\*\*|==[^=]+==)/g;
 // a sign counts only when it does not follow a Hebrew letter: in "בכ-20" the hyphen is a prefix joiner, not a minus
-const NUM = /((?:(?<![֐-׿])[-+−])?\d[\d,]*(?:\.\d+)?%?)/g;
+// several dot groups stay one number, so a date (01.08.2026) is not broken into pieces that the right-to-left line would reorder
+const NUM = /((?:(?<![֐-׿])[-+−])?\d[\d,]*(?:\.\d+)*%?)/g;
 // a sentence ends at . ? or ! followed by a space; "0.58" has no space after the dot and stays whole
 const SENTENCE = /(?<=[.?!])\s+(?=\S)/;
 

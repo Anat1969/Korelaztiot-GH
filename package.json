@@ -1,7 +1,7 @@
 {
   "name": "korelaztiot",
   "private": true,
-  "version": "2.0.0",
+  "version": "3.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,10 +12,13 @@
     "check:aoa": "node scripts/check-aoa.mjs",
     "e2e": "NODE_PATH=$(npm root -g) node tests/e2e.mjs",
     "data": "python3 scripts/fetch_overture.py && python3 scripts/fetch_rasters.py && python3 scripts/build_data.py && python3 scripts/add_streets.py && npm run thumbs",
-    "thumbs": "tsx scripts/snapshot_thumbs.ts"
+    "thumbs": "tsx scripts/snapshot_thumbs.ts",
+    "verify": "node scripts/verify_sources.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.117.3",
+    "html-to-image": "^1.11.13",
+    "jspdf": "^4.2.1",
     "maplibre-gl": "6.14.0",
     "motion": "14.2.0",
     "react": "19.3.1",
@@ -24,6 +27,7 @@
   },
   "devDependencies": {
     "@types/geojson": "^7946.0.16",
+    "@types/node": "^22.20.8",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.1.2",

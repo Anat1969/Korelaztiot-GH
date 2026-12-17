@@ -1,7 +1,7 @@
 // Shared entry points: load the three scales once, run the discovery scan once, derive rules.
 import { column, loadUnits, UNIT_TYPES, type Unit, type UnitType } from './data';
 import { MATRIX_KEYS, VAR, fmt } from './variables';
-import { CONFOUNDERS, DRIVER_ORDER, FAMILY_OF, KNOWN, TRIVIAL, URBAN_KEYS } from './config';
+import { CONFOUNDERS, DRIVER_ORDER, FAMILY_OF, KNOWN, TRIVIAL, URBAN_ALIAS, URBAN_KEYS, ZONE_LEVEL } from './config';
 import { runScan } from './worker-client';
 import { multiRegression, type Discovery } from './discover';
 import { fr } from './stats';
@@ -21,7 +21,7 @@ export function discoveries(primary: UnitType = 'h3-8'): Promise<Discovery[]> {
     scanCache.set(primary, loadScales().then(S => {
       const order = [primary, ...UNIT_TYPES.map(t => t.key).filter(k => k !== primary)];
       return runScan({
-        keys: MATRIX_KEYS, families: FAMILY_OF, known: KNOWN, trivial: TRIVIAL, confounders: CONFOUNDERS, urbanKeys: URBAN_KEYS, driverOrder: DRIVER_ORDER,
+        keys: MATRIX_KEYS, families: FAMILY_OF, known: KNOWN, trivial: TRIVIAL, confounders: CONFOUNDERS, urbanKeys: URBAN_KEYS, urbanAlias: URBAN_ALIAS, zoneLevel: ZONE_LEVEL, driverOrder: DRIVER_ORDER,
         scales: order.map(k => ({ key: k, cols: MATRIX_KEYS.map(v => column(S[k], v)), coords: S[k].map(u => u.c) })),
       });
     }));
@@ -95,13 +95,15 @@ export function toRule(d: Discovery, units: Unit[], scale: UnitType): Rule {
       : d.kind === 'nonlinear'
         ? `הקשר חזק יותר ממה שחישוב רגיל מראה (**${fr(d.dcor)}** מול **${fr(d.r)}**). ==הוא עקום, לא קו ישר==.`
         : `הם הולכים יחד (עוצמה **${fr(d.r)}**). גם כשמשווים רק אזורים דומים בבינוי, בכבישים ובעסקים, ==הקשר נשאר: ${fr(d.beyond)}==.`;
+  const thinNote = d.thin ? ` הקשר נשען על **${d.support}** ${ZONE_LEVEL.includes(d.x) || ZONE_LEVEL.includes(d.y) ? 'מתחמי תכנון' : 'מקומות'} בלבד, ולכן הוא ==כיוון לבדיקה, לא כלל==.` : '';
   // where the rule matters: units on the "bad" side of Y, or the top quarter of X when Y has no direction
   const yv = ys.map((v, i) => [v, i] as const).filter(([v]) => v != null) as [number, number][];
   const sorted = [...yv].sort((a, b) => a[0] - b[0]);
   const qn = Math.max(1, Math.floor(sorted.length / 4));
   const applies = (Y.good === 'down' ? sorted.slice(-qn) : Y.good === 'up' ? sorted.slice(0, qn) : sorted.slice(-qn)).map(([, i]) => i);
   const evidence = d.q < 0.01 ? 1 : d.q < 0.05 ? 0.82 : d.q < 0.1 ? 0.55 : 0.3;
-  const reliability = Math.round(100 * evidence * (d.consistent ? 1 : 0.65) * Math.sqrt(Math.min(1, d.nEff / 30)));
+  // a relation carried by a handful of places is a lead, not a rule: the score cannot pass the "lean on it" line
+  const reliability = Math.round(100 * evidence * (d.consistent ? 1 : 0.65) * Math.sqrt(Math.min(1, d.nEff / 30)) * (d.thin ? 0.6 : 1));
   const lever = Y.good ? (Y.good === 'down') === up ? `להפחית ${X.name}` : `להגדיל ${X.name}` : `לבחון את ${X.name}`;
   // geography cannot be changed: the rule then says where to compensate, not what to move
   const fixed = FIXED_GEO.includes(d.x);
@@ -110,5 +112,5 @@ export function toRule(d: Discovery, units: Unit[], scale: UnitType): Rule {
     : d.kind === 'threshold'
     ? `להגדיר **${fmt(d.bp!.k, d.x)} ${X.unit}** כ==סף תכנוני==, ולבדוק כל תוכנית שחוצה אותו.`
     : `==${lever}== ביחידות שבהן **${Y.name} ${Y.good === 'up' ? 'נמוך' : 'גבוה'}**, ולמדוד אחרי שנה.`;
-  return { id: `${d.x}|${d.y}`, x: d.x, y: d.y, kind: d.kind, insight, explain, condition, effect, planning, reliability, applies, scale, control: ctrlKey === 'urbanity' ? undefined : ctrlKey, d };
+  return { id: `${d.x}|${d.y}`, x: d.x, y: d.y, kind: d.kind, insight, explain: explain + thinNote, condition, effect, planning, reliability, applies, scale, control: ctrlKey === 'urbanity' ? undefined : ctrlKey, d };
 }

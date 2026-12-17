@@ -12,7 +12,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
+      # A scheduled run starts from the repository's default branch. The site is built from main, so the refresh
+      # always checks out main and pushes to main (in December 2026 a refresh landed on an old branch and never went live).
       - uses: actions/checkout@v4
+        with: { ref: main }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install rasterio duckdb h3 shapely pyproj numpy scipy
@@ -30,9 +33,11 @@ jobs:
         run: npm install --no-audit --no-fund --legacy-peer-deps && npm test && npm run build
       - name: Add this month's rules of thumb to the history
         run: npx tsx scripts/snapshot_thumbs.ts
+      - name: Recompute every pair with SciPy and fail when the engine disagrees
+        run: npx tsx scripts/dump_scan.ts /tmp/scan.json && python scripts/audit_engine.py /tmp/scan.json
       - name: Commit
         run: |
           git config user.name "korelaztiot-data-bot"
           git config user.email "actions@users.noreply.github.com"
           git add public/data data-raw/*.json data-raw/*.txt
-          git diff --cached --quiet && echo "no change" || (git commit -m "Monthly data refresh $(date -u +%Y-%m-%d)" && git push)
+          git diff --cached --quiet && echo "no change" || (git commit -m "Monthly data refresh $(date -u +%Y-%m-%d)" && git push origin HEAD:main)

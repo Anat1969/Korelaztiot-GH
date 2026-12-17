@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
 // Long static prose (the method page): numbers become bold, monospace and LTR-isolated after render,
 // so the reading layer holds without hand-marking every figure.
-const NUM = /((?:(?<![֐-׿])[-+−])?\d[\d,]*(?:\.\d+)?%?)/g;
+const NUM = /((?:(?<![֐-׿])[-+−])?\d[\d,]*(?:\.\d+)*%?)/g;
 
 export default function AutoNumbers({ children, className }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);

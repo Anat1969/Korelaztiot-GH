@@ -9,7 +9,8 @@ import SortTable from '../components/SortTable';
 
 const Findings = lazy(() => import('./Findings'));
 const Updates = lazy(() => import('./Updates'));
-const TABS = [{ k: 'findings', label: 'ספריית ממצאים' }, { k: 'data', label: 'נתונים להורדה' }, { k: 'updates', label: 'מה חדש' }];
+const Trust = lazy(() => import('./Trust'));
+const TABS = [{ k: 'findings', label: 'ספריית ממצאים' }, { k: 'data', label: 'נתונים להורדה' }, { k: 'trust', label: 'כמה לסמוך' }, { k: 'updates', label: 'מה חדש' }];
 
 export default function Use() {
   const [sp] = useSearchParams();
@@ -21,6 +22,7 @@ export default function Use() {
       <Suspense fallback={<div className="muted">טוען</div>}>
         {tab === 'findings' && <Findings embedded />}
         {tab === 'data' && <Data />}
+        {tab === 'trust' && <Trust />}
         {tab === 'updates' && <Updates embedded />}
       </Suspense>
       <NextStep />
