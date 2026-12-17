@@ -1,5 +1,5 @@
 {
- "date": "2026-11-02",
+ "date": "2026-12-17",
  "scipy": "1.18.1",
  "pairs": 1188,
  "ok": true,
@@ -9,21 +9,21 @@
    "units": 35,
    "pairs": 396,
    "found": 35,
-   "consistent": 16,
-   "thin": 3
+   "consistent": 17,
+   "thin": 2
   },
   "h3-8": {
    "units": 75,
    "pairs": 396,
-   "found": 15,
-   "consistent": 8,
-   "thin": 4
+   "found": 18,
+   "consistent": 10,
+   "thin": 6
   },
   "h3-9": {
    "units": 530,
    "pairs": 396,
-   "found": 101,
-   "consistent": 70,
+   "found": 92,
+   "consistent": 66,
    "thin": 12
   }
  }
