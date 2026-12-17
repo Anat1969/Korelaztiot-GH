@@ -5,3 +5,4 @@ data-raw/*.parquet
 test-results
 *.log
 .DS_Store
+CODEMAP.md

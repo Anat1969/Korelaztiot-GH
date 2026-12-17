@@ -39,7 +39,7 @@ describe('street network variables', () => {
     }
   });
   it('the finding leaves out "more city" partners and is honest when nothing holds', () => {
-    const d = (x: string, y: string, q: number): Discovery => ({ x, y, q, kind: 'linear', r: 0.5, rho: 0.5, n: 75, nEff: 30, pSpatial: 0.01, dcor: 0.5, scales: [], consistent: true, bp: null, hidden: null, beyond: 0.4, pBeyond: q, crossFamily: true, known: false, score: 1 });
+    const d = (x: string, y: string, q: number): Discovery => ({ x, y, q, kind: 'linear', r: 0.5, rho: 0.5, n: 75, nEff: 30, pSpatial: 0.01, dcor: 0.5, scales: [], consistent: true, bp: null, hidden: null, beyond: 0.4, pBeyond: q, crossFamily: true, known: false, support: 40, thin: false, score: 1 });
     const res = [d('bld_density', 'street_density', 0.001), d('local_street_share', 'ndvi', 0.02), d('street_density', 'lst', 0.6)];
     const f = streetFindings(res);
     expect(f.found.map(x => x.y)).toEqual(['ndvi']);

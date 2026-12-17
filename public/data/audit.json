@@ -1,0 +1,30 @@
+{
+ "date": "2026-11-02",
+ "scipy": "1.18.1",
+ "pairs": 1188,
+ "ok": true,
+ "max_diff": 6.2e-15,
+ "scales": {
+  "quarters": {
+   "units": 35,
+   "pairs": 396,
+   "found": 35,
+   "consistent": 16,
+   "thin": 3
+  },
+  "h3-8": {
+   "units": 75,
+   "pairs": 396,
+   "found": 15,
+   "consistent": 8,
+   "thin": 4
+  },
+  "h3-9": {
+   "units": 530,
+   "pairs": 396,
+   "found": 101,
+   "consistent": 70,
+   "thin": 12
+  }
+ }
+}

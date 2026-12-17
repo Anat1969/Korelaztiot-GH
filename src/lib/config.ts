@@ -15,6 +15,12 @@ export const TRIVIAL = [
  *  Two components of the index are never a finding together: they measure the same thing. */
 export const URBAN_KEYS = ['bld_density', 'bld_coverage', 'road_density', 'intersections', 'poi_density', 'ndbi', 'bus_density', 'kinder_density', 'school_density'];
 
+/** The municipal street layer draws the same network as the road layer of the index: "more buildings, more streets" is not a finding. */
+export const URBAN_ALIAS = ['street_density'];
+
+/** Values given per planning zone and copied to every unit inside it: the real number of observations is the number of zones. */
+export const ZONE_LEVEL = ['plan_density'];
+
 /** Third variables tested for hidden relations, besides urban intensity. */
 export const CONFOUNDERS = ['dist_water'];
 

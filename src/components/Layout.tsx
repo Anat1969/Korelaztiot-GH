@@ -15,7 +15,11 @@ export const NAV = [
   { to: '/learn', label: 'למידה', sub: 'מלווה כל שלב' },
 ];
 
-const CHAT = 'https://claude.ai/code/session_018qeN1BUNpW1ECSbW8uPwSK';
+// Around the verbs: the opening page explains why and how, the works page is where the findings become things to read and share.
+export const OPEN = { to: '/open', label: 'פתיחה', sub: 'למה ואיך' };
+export const WORKS = { to: '/works', label: 'יצירות', sub: 'כתבה, מאמר, מסה' };
+
+const CHAT = 'https://claude.ai/code/session_018qeN19UwzWm7kgkLWH1c1k';
 
 type MenuItem = { label: string; pressed?: boolean; onSelect: () => void };
 type AIMenuEl = HTMLElement & { items?: MenuItem[]; status?: string };
@@ -58,13 +62,13 @@ export default function Layout() {
   return (
     <>
       <header className="topbar">
-        <Link to="/" className="brand" aria-label="קורלציות, לדף הבית">
+        <Link to="/" className="brand" aria-label="קורלציות, לכריכה">
           <img src={asset('/icon.svg')} alt="" width={28} height={28} style={{ alignSelf: 'center' }} />
           <b>קורלציות</b>
           <span>Urban correlation lab · Ashdod</span>
         </Link>
         <nav className="nav" aria-label="ניווט ראשי">
-          {NAV.map(n => <NavLink key={n.to} to={n.to} viewTransition>{n.label}<small>{n.sub}</small></NavLink>)}
+          {[OPEN, ...NAV, WORKS].map(n => <NavLink key={n.to} to={n.to} viewTransition>{n.label}<small>{n.sub}</small></NavLink>)}
         </nav>
         <ai-menu ref={menu} brand="ashdod" chat={CHAT}></ai-menu>
       </header>

@@ -212,7 +212,22 @@ export interface Discovery {
   /** r after removing the urban-intensity index (built without x and y themselves) */
   beyond: number; pBeyond: number;
   crossFamily: boolean; known: boolean;
+  /** how many units carry the relation: units whose value differs from the most common one, in the sparser of the two variables */
+  support: number;
+  /** fewer than THIN_SUPPORT such units: the relation rests on a handful of places */
+  thin: boolean;
   score: number;
+}
+
+/** Below this many informative units a correlation is a story about a few places, not about the city. */
+export const THIN_SUPPORT = 12;
+
+/** Units whose value is not the most common value (for a count layer: units that have anything at all). */
+export function supportOf(a: number[]): number {
+  const seen = new Map<number, number>();
+  let top = 0;
+  for (const v of a) { const c = (seen.get(v) ?? 0) + 1; seen.set(v, c); if (c > top) top = c; }
+  return a.length - top;
 }
 
 export interface ScanInput {
@@ -222,6 +237,10 @@ export interface ScanInput {
   trivial: string[][]; // groups that measure the same thing
   confounders: string[]; // candidate third variables for hidden relations
   urbanKeys: string[]; // components of the "more city" index that is removed from every pair
+  /** layers that measure the same thing as a component of the index without being part of it: a pair of one of them with a component is not a finding */
+  urbanAlias?: string[];
+  /** layers whose value is shared by a whole planning zone: the units that carry the relation are the zones, so support counts distinct values */
+  zoneLevel?: string[];
   /** family order for reading a pair as "driver -> outcome": the earlier family becomes x */
   driverOrder?: string[];
   scales: { key: string; cols: Num[][]; coords: [number, number][] }[]; // first is the primary scale
@@ -255,7 +274,9 @@ export function scan(inp: ScanInput): Discovery[] {
     const i = swap ? j0 : i0, j = swap ? i0 : j0;
     const a = keys[i], b = keys[j];
     if (trivial(a, b)) continue;
-    if (inp.urbanKeys.includes(a) && inp.urbanKeys.includes(b)) continue;
+    const sup = (k: string, v: number[]) => ((inp.zoneLevel ?? []).includes(k) ? new Set(v).size : supportOf(v));
+    const cityLike = (k: string) => inp.urbanKeys.includes(k) || (inp.urbanAlias ?? []).includes(k);
+    if (cityLike(a) && cityLike(b)) continue;
     const { xs, ys, idx: ii } = pairsOf(prim.cols[i], prim.cols[j]);
     if (xs.length < 12) continue;
     const r = pearson(xs, ys);
@@ -288,7 +309,7 @@ export function scan(inp: ScanInput): Discovery[] {
     const known = inp.known.includes([a, b].sort().join('|'));
     const nonlinear = isFinite(dc) && dc - Math.abs(r) >= 0.15 && dc >= 0.35;
     const kind: Kind = hidden ? 'hidden' : bp && bp.p < 0.01 && bp.gain >= 0.12 && Math.sign(bp.below) !== Math.sign(bp.above) ? 'threshold' : nonlinear ? 'nonlinear' : 'linear';
-    out.push({ x: a, y: b, kind: hidden ? 'hidden' : kind, r, rho: spearman(xs, ys), n: xs.length, nEff, pSpatial, q: 1, dcor: dc, scales: sc, consistent, bp, hidden, beyond, pBeyond, crossFamily, known, score: 0 });
+    out.push({ x: a, y: b, kind: hidden ? 'hidden' : kind, r, rho: spearman(xs, ys), n: xs.length, nEff, pSpatial, q: 1, dcor: dc, scales: sc, consistent, bp, hidden, beyond, pBeyond, crossFamily, known, support: Math.min(sup(a, xs), sup(b, ys)), thin: Math.min(sup(a, xs), sup(b, ys)) < THIN_SUPPORT, score: 0 });
   }
   // q-values on the relation that is left after removing urban intensity: that is the claim we rank on
   const q = benjaminiHochberg(out.map(d => (d.kind === 'hidden' ? d.hidden!.p : d.pBeyond)));
@@ -301,7 +322,7 @@ export function scan(inp: ScanInput): Discovery[] {
       : Math.abs(d.beyond);
     const evidence = d.q < 0.01 ? 1 : d.q < 0.05 ? 0.8 : d.q < 0.1 ? 0.5 : 0.2;
     const novelty = (d.crossFamily ? 1 : 0.55) * (d.known ? 0.6 : 1) * (d.kind === 'hidden' ? 1.35 : d.kind === 'threshold' ? 1.2 : d.kind === 'nonlinear' ? 1.1 : 1);
-    d.score = strength * evidence * novelty * (d.consistent ? 1 : 0.7);
+    d.score = strength * evidence * novelty * (d.consistent ? 1 : 0.7) * (d.thin ? 0.5 : 1);
   });
   return out.sort((a, b) => b.score - a.score);
 }

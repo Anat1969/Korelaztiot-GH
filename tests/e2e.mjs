@@ -52,8 +52,20 @@ const misalign = () => page.evaluate(() => {
 });
 const go = async (path, wait) => { await page.goto(BASE + path, { waitUntil: 'load' }); if (wait) await page.waitForSelector(wait, { timeout: 30000 }).catch(() => {}); };
 
+// ---------- cover ----------
+await go('/', 'app-cover .cv-name, app-cover h1');
+await page.waitForFunction(() => /\d+ קשרים/.test((document.querySelector('app-cover')?.shadowRoot?.textContent || '').replace(/[\u2066-\u2069*]/g, '')), null, { timeout: 20000 }).catch(() => {});
+const coverText = await page.evaluate(() => document.querySelector('app-cover')?.shadowRoot?.textContent || '');
+ok(coverText.includes('קורלציות') && coverText.includes('שכבה על שכבה'), 'cover shows the name and the haiku');
+ok(/היום על השולחן: \d+ קשרים/.test(coverText.replace(/[\u2066-\u2069*]/g, '')), 'cover goal is computed from today\'s discoveries');
+await page.waitForFunction(() => document.querySelectorAll('app-cover svg polygon').length > 200, null, { timeout: 15000 }).catch(() => {});
+ok(await page.locator('app-cover svg polygon').count() > 200, 'cover art is the light table');
+const film = await page.request.head(BASE + '/demo.mp4'), poster = await page.request.head(BASE + '/demo-poster.jpg');
+ok((film.headers()['content-type'] || '').includes('video') && (poster.headers()['content-type'] || '').includes('image'), 'the film and its poster are served');
+await page.screenshot({ path: `${SHOTS}/00-cover.png` });
+
 // ---------- landing ----------
-await go('/', '.hero h1');
+await go('/open', '.hero h1');
 ok((await page.locator('h1').innerText()).includes('מה הולך יחד'), 'landing headline');
 ok(await page.locator('html').getAttribute('dir') === 'rtl', 'document is RTL');
 await page.waitForFunction(() => document.querySelectorAll('.hero svg polygon').length > 200, null, { timeout: 15000 }).catch(() => {});
@@ -62,7 +74,7 @@ await page.waitForSelector('ai-menu .logo', { timeout: 15000 }).catch(() => {});
 ok(await page.locator('ai-menu .logo').isVisible().catch(() => false), 'A&I logo button in the top bar');
 ok(await page.locator('ai-menu').getAttribute('brand') === 'ashdod', 'municipal brand on the logo button');
 ok(!(await page.locator('header >> text=העתקת קישור').first().isVisible().catch(() => false)), 'no loose development buttons in the bar');
-ok(await page.locator('.nav a').count() === 7, 'seven steps in the navigation, in working order');
+ok(await page.locator('.nav a').count() === 9, 'opening, seven steps and works in the navigation');
 ok(await page.locator('img[alt*="עיריית אשדוד"]').first().isVisible(), 'municipal logo on the landing page');
 await page.waitForSelector('.finding-row', { timeout: 30000 }).catch(() => {});
 ok(await page.locator('.finding-row').count() >= 3, 'live discoveries on the landing page');
@@ -87,6 +99,7 @@ await page.waitForURL(/p=/, { timeout: 10000 }).catch(() => {});
 ok(page.url().includes('n=') && (await page.locator('[data-testid="profile"]').innerText()).includes('הרצל'), 'street search moves the profile');
 await page.click('text=800 מ\'');
 await page.waitForURL(/r=800/);
+await page.waitForFunction(() => document.querySelector('[data-testid="profile"]')?.innerText.includes('800'), null, { timeout: 10000 }).catch(() => {});
 ok((await page.locator('[data-testid="profile"]').innerText()).includes('800'), 'walking radius changes the profile');
 for (const l of ['צמחייה', 'תחבורה', 'גני ילדים', 'בינוי', 'חום']) await page.click(`.mapframe .seg >> text=${l}`);
 ok(page.url().includes('layer=lst'), 'map layer buttons');
@@ -246,6 +259,45 @@ await page.click('.tabs >> text=מה חדש');
 await page.waitForSelector('[data-testid="updates"] h3');
 ok(await page.locator('[data-testid="updates"] h3').count() >= 6, 'release notes');
 
+// ---------- trust ----------
+await go('/use?tab=trust', '[data-testid="trust-check"]');
+ok(await page.locator('[data-testid="trust-check"]').count() === 8, 'trust page runs eight checks');
+ok((await page.locator('[data-testid="trust"]').innerText()).includes('SciPy'), 'trust page reports the independent recomputation');
+await page.waitForTimeout(900);
+const mTrust = await misalign();
+ok(mTrust <= 1, `trust cards on shared horizontal lines (${mTrust}px)`);
+await page.screenshot({ path: `${SHOTS}/08-trust.png`, fullPage: true });
+
+// ---------- works ----------
+await go('/works', '[data-testid="work-card"]');
+ok(await page.locator('[data-testid="work-card"]').count() === 12, 'works: three questions, each as article, paper, essay and work');
+await page.waitForTimeout(900);
+const mWorks = await misalign();
+ok(mWorks <= 1, `work cards on shared horizontal lines (${mWorks}px)`);
+await page.screenshot({ path: `${SHOTS}/09-works.png`, fullPage: true });
+for (const kind of ['article', 'paper', 'essay', 'work']) {
+  await go(`/works?o=sea-${kind}`, '[data-testid="sheet"] [data-testid="fig"]');
+  ok(await page.locator('[data-testid="sheet"] [data-testid="fig"]').isVisible(), `sheet ${kind}: opens with its own figure`);
+  const sh = await page.evaluate(() => { const s = document.querySelector('.sheet'); const r = s.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), cut: s.scrollHeight - s.clientHeight, fit: getComputedStyle(s).getPropertyValue('--fit'), facts: s.querySelectorAll('.blk-fact').length, unsourced: [...s.querySelectorAll('.blk-fact')].filter(b => !b.querySelector('.refs')).length }; });
+  ok(sh.w === 794, `sheet ${kind}: A4 width (${sh.w}px)`);
+  if (kind === 'article' || kind === 'work') ok(sh.h === 1123 && sh.cut <= 1, `sheet ${kind}: exactly one A4 page, nothing cut (${sh.h}px, over ${sh.cut}px, fit ${sh.fit})`);
+  ok(sh.unsourced === 0, `sheet ${kind}: every fact carries a source (${sh.facts} facts, ${sh.unsourced} without)`);
+  await page.waitForTimeout(500);
+  await page.locator('.sheet').screenshot({ path: `${SHOTS}/10-sheet-${kind}.png` });
+}
+await go('/works?o=sea-paper', '[data-testid="certainty"]');
+ok(await page.locator('[data-testid="certainty"] .on').count() === 1, 'paper carries a certainty meter');
+ok(await page.locator('[data-testid="sheet-pdf"]').isVisible(), 'sheet has a PDF button');
+ok(await page.locator('.sheet a[href*="claude.ai/new"]').count() === 0, 'no link that opens an empty chat');
+const [pdfDl] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }).catch(() => null), page.click('[data-testid="sheet-pdf"]')]);
+ok(!!pdfDl, 'PDF downloads');
+await page.click('[data-testid="sheet-next"]');
+await page.waitForURL(/o=sea-essay/);
+ok(true, 'a paper turns into an essay');
+await page.keyboard.press('Escape');
+await page.waitForFunction(() => !document.querySelector('[data-testid="sheet"]'), null, { timeout: 5000 }).catch(() => {});
+ok(await page.locator('[data-testid="sheet"]').count() === 0, 'Escape closes the sheet');
+
 // ---------- redirects, editor key ----------
 await page.goto(BASE + '/matrix?u=quarters', { waitUntil: 'load' });
 await page.waitForURL(/\/know\?/);
@@ -256,7 +308,7 @@ await page.waitForTimeout(2500);
 ok(rpcCalls.some(c => c.url.includes('kr_editor')), 'editor key is verified with the server');
 
 // ---------- installability ----------
-await go('/', '.hero h1');
+await go('/open', '.hero h1');
 await page.waitForTimeout(1500);
 const cdp = await ctx.newCDPSession(page);
 const inst = await cdp.send('Page.getInstallabilityErrors');
@@ -266,7 +318,7 @@ ok(inst.installabilityErrors.length === 0, 'installable: ' + JSON.stringify(inst
 const rm = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
 await rm.route('**/*.supabase.co/**', r => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
 const rp = await rm.newPage();
-await rp.goto(BASE + '/', { waitUntil: 'load' });
+await rp.goto(BASE + '/open', { waitUntil: 'load' });
 await rp.waitForTimeout(1500);
 ok(await rp.locator('.hero svg polygon').count() > 200, 'reduced motion still shows the full light table');
 await rm.close();
@@ -275,7 +327,7 @@ await rm.close();
 const m = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 await m.route('**/*.supabase.co/**', r => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
 const mp = await m.newPage();
-for (const path of ['/', '/measure', '/know', '/know?tab=pick', '/lab', '/plan', '/plan?tab=twin', '/learn', '/use?tab=data']) {
+for (const path of ['/', '/open', '/works', '/works?o=sea-article', '/use?tab=trust', '/measure', '/know', '/know?tab=pick', '/lab', '/plan', '/plan?tab=twin', '/learn', '/use?tab=data']) {
   await mp.goto(BASE + path, { waitUntil: 'load' });
   await mp.waitForTimeout(path === '/lab' || path === '/measure' ? 3500 : 1800);
   const over = await mp.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -288,7 +340,7 @@ for (const path of ['/', '/measure', '/know', '/know?tab=pick', '/lab', '/plan',
     const sfOver = await mp.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     ok(sfOver <= 1, `mobile street finding: no horizontal scroll (${sfOver}px)`);
   }
-  if (['/', '/measure', '/know'].includes(path)) await mp.screenshot({ path: `${SHOTS}/m${path.replace(/\W/g, '-') || '-home'}.png` });
+  if (['/', '/open', '/works', '/works?o=sea-article', '/use?tab=trust', '/measure', '/know'].includes(path)) await mp.screenshot({ path: `${SHOTS}/m${path.replace(/\W/g, '-') || '-home'}.png` });
 }
 
 ok(errors.length === 0, 'no page errors: ' + errors.slice(0, 5).join(' | '));
