@@ -3,7 +3,7 @@
  "scipy": "1.18.1",
  "pairs": 1188,
  "ok": true,
- "max_diff": 6.2e-15,
+ "max_diff": 5.9e-15,
  "scales": {
   "quarters": {
    "units": 35,
